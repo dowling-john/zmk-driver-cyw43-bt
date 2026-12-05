@@ -1,4 +1,4 @@
-name: zmk-cyw43-bt
+name: zmk-driver-cyw43-bt
 build:
   cmake: .
   kconfig: Kconfig

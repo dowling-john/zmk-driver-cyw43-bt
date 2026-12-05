@@ -8,7 +8,7 @@ set(CYW43_DRIVER_DIR ${WEST_TOPDIR}/modules/lib/cyw43-driver CACHE PATH
 
 if(NOT EXISTS ${CYW43_DRIVER_DIR}/src/cyw43_ll.c)
   message(FATAL_ERROR
-    "cyw43-driver not found at ${CYW43_DRIVER_DIR}. Import zmk-cyw43-bt's "
+    "cyw43-driver not found at ${CYW43_DRIVER_DIR}. Import zmk-driver-cyw43-bt's "
     "west.yml from your manifest and run 'west update', or set CYW43_DRIVER_DIR.")
 endif()
 

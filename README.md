@@ -1,4 +1,4 @@
-# zmk-cyw43-bt
+# zmk-driver-cyw43-bt
 
 Bluetooth support for the **Raspberry Pi Pico W** in [ZMK](https://zmk.dev).
 
@@ -35,15 +35,15 @@ manifest:
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
-    - name: <you>
-      url-base: https://github.com/<you>
+    - name: dowling-john
+      url-base: https://github.com/dowling-john
   projects:
     - name: zmk
       remote: zmkfirmware
       revision: main
       import: app/west.yml
-    - name: zmk-cyw43-bt
-      remote: <you>
+    - name: zmk-driver-cyw43-bt
+      remote: dowling-john
       revision: main
       import: west.yml # pulls in cyw43-driver
   self:
@@ -68,7 +68,8 @@ the board files are MIT.
 
 ## Status and known limitations
 
-* Bring-up on real hardware is still in progress. Please report pairing and reconnection results.
+* Tested on a Pico W with macOS: advertises, pairs (LE Secure Connections), types over Bluetooth and reconnects after a power cycle. Split keyboards and other hosts haven't been tried yet; please report results.
+* A Pico W that previously ran other firmware (e.g. MicroPython) can crash at boot until ZMK's settings area is erased, because leftover data there stops settings storage from mounting. Flash a [settings reset](https://zmk.dev/docs/troubleshooting/connection-issues#building-a-reset-firmware) build for `rpi_pico/rp2040/w/zmk` once, then your normal firmware.
 * The Bluetooth public address is set to the WLAN MAC + 1 (read from the chip's OTP), the same as pico-sdk does.
 * Power: the CYW43439 stays powered whenever BLE is enabled. The gSPI bus sleeps after about 2.5 s of inactivity, but expect noticeably higher idle current than an nRF52840. ZMK's deep sleep (`CONFIG_ZMK_SLEEP`) isn't supported on RP2040.
 * The gSPI clock is 10 MHz. If you see bus errors, try lowering `spi-max-frequency` on the `cyw43` node.

@@ -11,4 +11,4 @@ manifest:
       revision: 1d2227bca200e13c1d6a630032d5f6d7fca69fef
       path: modules/lib/cyw43-driver
   self:
-    path: zmk-cyw43-bt
+    path: zmk-driver-cyw43-bt
