@@ -58,21 +58,6 @@ config CYW43_GSPI_BT
       Bluetooth HCI driver that talks to the CYW43439 Bluetooth controller
       through the shared bus buffers in the WLAN chip's memory.
 
-config CYW43_GSPI_BT_OPEN_DELAY_MS
-    int "Delay before bringing up the Bluetooth controller (ms)"
-    default 0
-    depends on CYW43_GSPI_BT
-    help
-      Debug aid: wait this long when the HCI driver is opened, before powering
-      up the chip, so USB logging is attached before the bring-up starts.
-
-config CYW43_GSPI_DEBUG_CRASH_RECORD
-    bool "Record crashes and boot hangs across a reboot into BOOTSEL"
-    help
-      Debug aid: on a fatal error, or if boot hasn't finished after 5 s, save
-      where the CPU was in RAM and reboot into BOOTSEL. A firmware that boots
-      with this enabled then logs the record. Needs sram0 moved up to 0x20000400.
-
 endif # CYW43_GSPI
 
 # With an external controller the host generates the P-256 pairing key itself,

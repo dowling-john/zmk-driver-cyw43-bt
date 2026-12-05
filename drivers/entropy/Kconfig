@@ -9,3 +9,9 @@ config ENTROPY_RP2040_ROSC
     select ENTROPY_HAS_DRIVER
     help
       Entropy driver using the RP2040 ROSC RANDOMBIT register.
+
+# The ROSC bit isn't crypto grade on its own, so only use it to seed a CTR-DRBG
+# (when mbedTLS is there to provide one, which it is whenever Bluetooth is).
+choice CSPRNG_GENERATOR_CHOICE
+    default CTR_DRBG_CSPRNG_GENERATOR if ENTROPY_RP2040_ROSC && MBEDTLS
+endchoice

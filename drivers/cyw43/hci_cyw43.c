@@ -192,36 +192,13 @@ static int hci_cyw43_send(const struct device *dev, struct net_buf *buf) {
     return 0;
 }
 
-/* DEBUG: start any devices marked zephyr,deferred-init one at a time, logging around each */
-static void debug_init_deferred(const struct device *const *devs, size_t count) {
-    for (size_t i = 0; i < count; i++) {
-        LOG_INF("device_init(%s) ...", devs[i]->name);
-        k_msleep(500);
-        int ret = device_init(devs[i]);
-        LOG_INF("device_init(%s) = %d", devs[i]->name, ret);
-        k_msleep(500);
-    }
-}
-
 static int hci_cyw43_open(const struct device *dev, bt_hci_recv_t recv) {
     struct hci_cyw43_data *hci_data = dev->data;
     int err;
 
     hci_data->recv = recv;
 
-    if (CONFIG_CYW43_GSPI_BT_OPEN_DELAY_MS > 0) {
-        static const struct device *const deferred[] = {
-            DEVICE_DT_GET(DT_NODELABEL(spi0)),
-            DEVICE_DT_GET(DT_NODELABEL(pio0_spi0)),
-            DEVICE_DT_GET(DT_INST_PARENT(0)),
-        };
-
-        LOG_INF("Waiting %d ms before bringing up the controller",
-                CONFIG_CYW43_GSPI_BT_OPEN_DELAY_MS);
-        k_msleep(CONFIG_CYW43_GSPI_BT_OPEN_DELAY_MS);
-        debug_init_deferred(deferred, ARRAY_SIZE(deferred));
-    }
-    LOG_INF("Bringing up the CYW43 Bluetooth controller");
+    LOG_DBG("Bringing up the CYW43 Bluetooth controller");
 
     /* Powers up the chip if needed, then loads the WLAN and Bluetooth firmware */
     err = cyw43_bluetooth_hci_init();

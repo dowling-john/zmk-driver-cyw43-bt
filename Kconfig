@@ -2,3 +2,20 @@
 # SPDX-License-Identifier: Apache-2.0
 
 rsource "drivers/Kconfig"
+
+config RPI_PICO_W_SETTINGS_RECOVER
+    bool "Erase settings storage that can't be mounted"
+    default y if BOARD_RPI_PICO_RP2040_W_ZMK
+    depends on SETTINGS_NVS
+    help
+      Mount the settings storage early in boot and erase it if it can't be
+      mounted, which happens when the flash holds data from other firmware.
+      Without this, Bluetooth fails to start and the board crashes.
+
+config RPI_PICO_W_SETTINGS_RECOVER_INIT_PRIORITY
+    int "Settings recovery init priority"
+    default 65
+    depends on RPI_PICO_W_SETTINGS_RECOVER
+    help
+      POST_KERNEL priority. Must be after the flash driver and after ZMK's
+      settings reset on start (60), which erases the storage NVS would be using.

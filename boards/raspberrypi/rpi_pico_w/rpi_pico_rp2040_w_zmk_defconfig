@@ -16,10 +16,9 @@ CONFIG_ZMK_USB=y
 # Bluetooth, via the CYW43439 (see drivers/cyw43)
 CONFIG_ZMK_BLE=y
 
-# Real entropy for Bluetooth pairing keys (see drivers/entropy). The ROSC bit
-# isn't crypto grade on its own, so only use it to seed a CTR-DRBG.
+# Real entropy for Bluetooth pairing keys (see drivers/entropy, which also
+# picks the CTR-DRBG that it seeds)
 CONFIG_ENTROPY_GENERATOR=y
-CONFIG_CTR_DRBG_CSPRNG_GENERATOR=y
 
 # Settings Support
 CONFIG_MPU_ALLOW_FLASH_WRITE=y

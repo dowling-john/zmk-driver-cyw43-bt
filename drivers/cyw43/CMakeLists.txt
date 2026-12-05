@@ -30,8 +30,6 @@ zephyr_library_sources(
   ${CYW43_DRIVER_DIR}/src/cyw43_ctrl.c
 )
 
-zephyr_library_sources_ifdef(CONFIG_CYW43_GSPI_DEBUG_CRASH_RECORD cyw43_crash_record.c)
-
 if(CONFIG_CYW43_GSPI_BT)
   zephyr_library_include_directories(${CYBT_SHARED_BUS_DIR})
   zephyr_library_sources(

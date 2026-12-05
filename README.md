@@ -17,6 +17,7 @@ driver for this, so this module provides one, together with a
 | `drivers/cyw43/hci_cyw43.c` | Zephyr Bluetooth HCI driver (`infineon,cyw43-bt-hci`) |
 | `drivers/entropy/entropy_rp2040_rosc.c` | RP2040 ring-oscillator entropy source. Zephyr 4.1 doesn't provide one, and without it pairing keys would come from Zephyr's insecure timer-based test RNG. It seeds a CTR-DRBG. |
 | `boards/raspberrypi/rpi_pico_w` | ZMK board variant `rpi_pico/rp2040/w/zmk` with USB and BLE enabled |
+| `src/settings_recover.c` | Erases the settings storage at boot if it holds data from other firmware |
 
 It builds on:
 
@@ -62,14 +63,16 @@ include:
 
 `cyw43-driver` and its firmware blobs are licensed by Raspberry Pi for use with
 RP2040 and other Raspberry Pi silicon only (see its `LICENSE.RP`). That's why
-they are fetched with west rather than copied into this module. Each source
-file states its own license: the port code is Apache-2.0 or BSD-3-Clause, and
-the board files are MIT.
+they are fetched with west rather than copied into this module.
+
+This module is licensed under Apache-2.0 (see `LICENSE`), except where a file
+states otherwise: the board files are MIT, and code derived from pico-sdk is
+BSD-3-Clause.
 
 ## Status and known limitations
 
 * Tested on a Pico W with macOS: advertises, pairs (LE Secure Connections), types over Bluetooth and reconnects after a power cycle. Split keyboards and other hosts haven't been tried yet; please report results.
-* A Pico W that previously ran other firmware (e.g. MicroPython) can crash at boot until ZMK's settings area is erased, because leftover data there stops settings storage from mounting. Flash a [settings reset](https://zmk.dev/docs/troubleshooting/connection-issues#building-a-reset-firmware) build for `rpi_pico/rp2040/w/zmk` once, then your normal firmware.
+* A Pico W that previously ran other firmware (e.g. MicroPython) can have leftover data where ZMK keeps its settings, which stops settings storage from mounting. The board erases that area automatically on the first boot when this happens (`CONFIG_RPI_PICO_W_SETTINGS_RECOVER`, on by default), and logs a warning.
 * The Bluetooth public address is set to the WLAN MAC + 1 (read from the chip's OTP), the same as pico-sdk does.
 * Power: the CYW43439 stays powered whenever BLE is enabled. The gSPI bus sleeps after about 2.5 s of inactivity, but expect noticeably higher idle current than an nRF52840. ZMK's deep sleep (`CONFIG_ZMK_SLEEP`) isn't supported on RP2040.
 * The gSPI clock is 10 MHz. If you see bus errors, try lowering `spi-max-frequency` on the `cyw43` node.
