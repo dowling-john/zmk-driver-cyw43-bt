@@ -1,0 +1,57 @@
+/*
+ * Copyright (c) 2026 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <../boards/raspberrypi/rpi_pico/rpi_pico_rp2040_w.dts>
+#include <arm/raspberrypi/rp2040-boot-mode-retention.dtsi>
+
+/ {
+    chosen {
+        zephyr,bt-hci = &cyw43_bt_hci;
+        zephyr,entropy = &rosc_entropy;
+    };
+
+    rosc_entropy: rosc-entropy {
+        compatible = "zmk,rp2040-rosc-entropy";
+    };
+};
+
+&uart0 { status = "disabled"; };
+
+/* Replace the upstream AIROC WiFi node with the cyw43-driver based one, which
+ * also exposes the Bluetooth controller. The pins are those of the Pico W:
+ * GP23 WL_REG_ON, GP24 data/host wake, GP25 chip select, GP29 clock.
+ */
+&pio0_spi0 {
+    /delete-node/ airoc-wifi@0;
+
+    cyw43: cyw43@0 {
+        compatible = "infineon,cyw43-gspi";
+        reg = <0>;
+        spi-max-frequency = <DT_FREQ_M(10)>;
+        wl-on-gpios = <&gpio0 23 GPIO_ACTIVE_HIGH>;
+        host-wake-gpios = <&gpio0 24 GPIO_ACTIVE_HIGH>;
+        pinctrl-0 = <&airoc_wifi_default>;
+        pinctrl-1 = <&airoc_wifi_host_wake>;
+        pinctrl-names = "default", "host_wake";
+
+        cyw43_bt_hci: bt-hci {
+            compatible = "infineon,cyw43-bt-hci";
+        };
+    };
+};
+
+&code_partition {
+    reg = <0x100 (DT_SIZE_M(2) - 0x100 - DT_SIZE_K(512))>;
+};
+
+&flash0 {
+    partitions {
+        storage_partition: partition@180000 {
+            reg = <0x180000 DT_SIZE_K(512)>;
+            read-only;
+        };
+    };
+};

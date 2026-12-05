@@ -1,0 +1,17 @@
+# Copyright (c) 2025 Dave Rensberger
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Bluetooth HCI for the Infineon CYW43439, carried over the WLAN chip's
+  shared bus. Must be a child of an "infineon,cyw43-gspi" node.
+
+compatible: "infineon,cyw43-bt-hci"
+
+include: bt-hci.yaml
+
+properties:
+  bt-hci-name:
+    default: "CYW43"
+  bt-hci-bus:
+    default: "spi"

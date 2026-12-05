@@ -1,0 +1,8 @@
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: Entropy source using the RP2040 ring oscillator RANDOMBIT register
+
+compatible: "zmk,rp2040-rosc-entropy"
+
+include: base.yaml

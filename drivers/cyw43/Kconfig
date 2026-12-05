@@ -1,0 +1,82 @@
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig CYW43_GSPI
+    bool "Infineon CYW43439 over the RP2040 PIO gSPI bus"
+    default y
+    depends on DT_HAS_INFINEON_CYW43_GSPI_ENABLED
+    select SPI
+    select GPIO
+    select PINCTRL
+    help
+      Low level support for the CYW43439 combo chip found on the Raspberry Pi
+      Pico W, built on the georgerobotics cyw43-driver. The chip is attached
+      via the PIO based half duplex SPI bus, and the WLAN and Bluetooth
+      functions share that bus.
+
+if CYW43_GSPI
+
+module = CYW43_GSPI
+module-str = cyw43_gspi
+source "subsys/logging/Kconfig.template.log_config"
+
+config CYW43_GSPI_INIT_PRIORITY
+    int "CYW43 init priority"
+    default 80
+    help
+      Must be greater than SPI_INIT_PRIORITY, since the driver needs the PIO
+      SPI bus to be ready.
+
+config CYW43_GSPI_THREAD_STACK_SIZE
+    int "CYW43 poll thread stack size"
+    default 1536
+
+config CYW43_GSPI_THREAD_PRIORITY
+    int "CYW43 poll thread cooperative priority"
+    default 2
+
+config CYW43_GSPI_SLEEP_CHECK_MS
+    int "Bus sleep check interval (ms)"
+    default 50
+    help
+      While the bus is awake the poll thread wakes up at this interval to
+      count down to putting the bus back to sleep, mirroring the pico-sdk.
+
+config HEAP_MEM_POOL_ADD_SIZE_CYW43_GSPI
+    int
+    default 2048
+    help
+      Scratch buffers used while downloading the Bluetooth firmware patch.
+
+config CYW43_GSPI_BT
+    bool "Bluetooth HCI over the CYW43 shared bus"
+    default y
+    depends on DT_HAS_INFINEON_CYW43_BT_HCI_ENABLED
+    depends on BT_HCI
+    select BT_HCI_SETUP
+    help
+      Bluetooth HCI driver that talks to the CYW43439 Bluetooth controller
+      through the shared bus buffers in the WLAN chip's memory.
+
+config CYW43_GSPI_BT_OPEN_DELAY_MS
+    int "Delay before bringing up the Bluetooth controller (ms)"
+    default 0
+    depends on CYW43_GSPI_BT
+    help
+      Debug aid: wait this long when the HCI driver is opened, before powering
+      up the chip, so USB logging is attached before the bring-up starts.
+
+config CYW43_GSPI_DEBUG_CRASH_RECORD
+    bool "Record crashes and boot hangs across a reboot into BOOTSEL"
+    help
+      Debug aid: on a fatal error, or if boot hasn't finished after 5 s, save
+      where the CPU was in RAM and reboot into BOOTSEL. A firmware that boots
+      with this enabled then logs the record. Needs sram0 moved up to 0x20000400.
+
+endif # CYW43_GSPI
+
+# With an external controller the host generates the P-256 pairing key itself,
+# with mbedTLS on the long workqueue. On the Cortex-M0+ that overflows Zephyr's
+# 1400 byte default and corrupts whichever stack sits below it.
+config BT_LONG_WQ_STACK_SIZE
+    default 3072 if CYW43_GSPI_BT && BT_ECC

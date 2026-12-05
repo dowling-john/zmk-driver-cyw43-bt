@@ -1,0 +1,11 @@
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+config ENTROPY_RP2040_ROSC
+    bool "RP2040 ring oscillator entropy source"
+    default y
+    depends on DT_HAS_ZMK_RP2040_ROSC_ENTROPY_ENABLED
+    depends on ENTROPY_GENERATOR
+    select ENTROPY_HAS_DRIVER
+    help
+      Entropy driver using the RP2040 ROSC RANDOMBIT register.

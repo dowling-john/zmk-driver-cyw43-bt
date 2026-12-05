@@ -1,0 +1,14 @@
+# Import this file from your zmk-config's west.yml to pull in the
+# georgerobotics cyw43-driver that this module builds against.
+manifest:
+  remotes:
+    - name: georgerobotics
+      url-base: https://github.com/georgerobotics
+  projects:
+    - name: cyw43-driver
+      remote: georgerobotics
+      # v1.0.4, the version matching the cybt_shared_bus code in hal_rpi_pico
+      revision: 1d2227bca200e13c1d6a630032d5f6d7fca69fef
+      path: modules/lib/cyw43-driver
+  self:
+    path: zmk-cyw43-bt

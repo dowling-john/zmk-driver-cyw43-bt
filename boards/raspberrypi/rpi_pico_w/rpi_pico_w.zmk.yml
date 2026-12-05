@@ -1,0 +1,9 @@
+file_format: "1"
+id: rpi_pico/rp2040/w/zmk
+name: Raspberry Pi Pico W
+type: board
+arch: arm
+outputs:
+  - usb
+  - ble
+url: https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#picow-technical-specification

@@ -1,0 +1,32 @@
+# Copyright (c) 2023 Beechwoods Software, Inc
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Infineon CYW43439 WLAN/Bluetooth combo chip attached through the gSPI
+  (half duplex SPI) bus, as found on the Raspberry Pi Pico W.
+
+compatible: "infineon,cyw43-gspi"
+
+include: [spi-device.yaml, pinctrl-device.yaml]
+
+properties:
+  wl-on-gpios:
+    type: phandle-array
+    required: true
+    description: WL_REG_ON, powers up the WLAN part of the chip.
+
+  host-wake-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      Interrupt line from the chip to the host. On the Pico W this is shared
+      with the SPI data line, and must be held low while WL_REG_ON is raised
+      to select the gSPI bus mode.
+
+  pinctrl-names:
+    required: true
+    description: |
+      Must be "default", "host_wake". The "default" state hands the shared
+      data/interrupt pin to the PIO, "host_wake" hands it to the GPIO block so
+      it can raise interrupts while the bus is idle.
