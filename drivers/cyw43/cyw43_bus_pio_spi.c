@@ -32,8 +32,13 @@ LOG_MODULE_DECLARE(cyw43_gspi, CONFIG_CYW43_GSPI_LOG_LEVEL);
 #define WL_REG_ON_POWER_UP_MS 250
 
 static inline uint32_t swap16x2(uint32_t a) {
+#if defined(CONFIG_ARM)
     __asm("rev16 %0, %0" : "+l"(a) : :);
     return a;
+#else
+    /* The same as rev16, for the unit tests on native_sim */
+    return ((a & 0x00ff00ffu) << 8) | ((a >> 8) & 0x00ff00ffu);
+#endif
 }
 
 static inline uint32_t make_cmd(bool write, bool inc, uint32_t fn, uint32_t addr, uint32_t sz) {

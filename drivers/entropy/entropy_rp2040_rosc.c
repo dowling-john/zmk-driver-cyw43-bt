@@ -10,7 +10,8 @@
  * the Bluetooth host's crypto falls back to the insecure timer based generator.
  *
  * Successive samples are spaced out so the ROSC (~6.5 MHz) has moved on, and a
- * von Neumann extractor removes bias. Consumers (mbedtls' DRBG) condition it further.
+ * von Neumann extractor removes bias (see von_neumann.c, which also gives up if
+ * the oscillator is stuck). Consumers (mbedtls' DRBG) condition it further.
  */
 
 #define DT_DRV_COMPAT zmk_rp2040_rosc_entropy
@@ -21,36 +22,19 @@
 
 #include <hardware/structs/rosc.h>
 
+#include "von_neumann.h"
+
 /* sys_clk cycles between samples, a few ROSC periods at 125 MHz */
 #define SAMPLE_SPACING_CYCLES 64
 
-static inline uint32_t rosc_sample(void) {
+static uint32_t rosc_sample(void) {
     for (volatile int i = 0; i < SAMPLE_SPACING_CYCLES / 4; i++) {
     }
     return rosc_hw->randombit & 1;
 }
 
-static uint8_t rosc_byte(void) {
-    uint8_t byte = 0;
-
-    for (int bit = 0; bit < 8;) {
-        uint32_t a = rosc_sample();
-        uint32_t b = rosc_sample();
-
-        if (a != b) {
-            byte = (byte << 1) | a;
-            bit++;
-        }
-    }
-
-    return byte;
-}
-
 static int entropy_rosc_get_entropy(const struct device *dev, uint8_t *buf, uint16_t len) {
-    for (uint16_t i = 0; i < len; i++) {
-        buf[i] = rosc_byte();
-    }
-    return 0;
+    return von_neumann_fill(buf, len, rosc_sample);
 }
 
 static int entropy_rosc_get_entropy_isr(const struct device *dev, uint8_t *buf, uint16_t len,
@@ -58,8 +42,9 @@ static int entropy_rosc_get_entropy_isr(const struct device *dev, uint8_t *buf, 
     ARG_UNUSED(flags);
 
     /* Never blocks, so the busy and non-busy wait variants are the same */
-    entropy_rosc_get_entropy(dev, buf, len);
-    return len;
+    int err = entropy_rosc_get_entropy(dev, buf, len);
+
+    return err ? err : len;
 }
 
 static DEVICE_API(entropy, entropy_rosc_api) = {

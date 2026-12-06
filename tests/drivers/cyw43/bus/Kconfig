@@ -1,0 +1,9 @@
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# The module's Kconfig only offers this on a Pico W, so provide it here
+module = CYW43_GSPI
+module-str = cyw43_gspi
+source "subsys/logging/Kconfig.template.log_config"
+
+source "Kconfig.zephyr"

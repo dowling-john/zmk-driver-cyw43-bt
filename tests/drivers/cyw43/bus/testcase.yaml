@@ -1,0 +1,8 @@
+# 32 bit, like the RP2040: cyw43-driver checks its structs' sizes assuming 32 bit pointers
+tests:
+  drivers.cyw43.bus:
+    platform_allow: native_sim
+    integration_platforms:
+      - native_sim
+    tags:
+      - cyw43
