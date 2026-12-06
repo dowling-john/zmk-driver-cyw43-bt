@@ -1,0 +1,9 @@
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# The module's Kconfig only offers this on a Pico W, so provide it here
+config RPI_PICO_W_SETTINGS_RECOVER_INIT_PRIORITY
+    int
+    default 65
+
+source "Kconfig.zephyr"

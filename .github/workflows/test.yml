@@ -1,0 +1,44 @@
+# Runs the unit tests under tests/ on native_sim, in a west workspace made from
+# test-config/west.yml (the same Zephyr that ZMK builds with).
+name: Unit tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * *"
+
+jobs:
+  native-sim:
+    runs-on: ubuntu-latest
+    container:
+      image: zmkfirmware/zmk-build-arm:stable
+    env:
+      WEST_WORKSPACE: /tmp/west
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache west modules
+        uses: actions/cache@v6
+        continue-on-error: true
+        with:
+          path: |
+            /tmp/west/modules/
+            /tmp/west/zephyr/
+            /tmp/west/zmk/
+          key: west-${{ hashFiles('test-config/west.yml') }}
+          restore-keys: west-
+
+      - name: West init and update
+        run: |
+          mkdir -p "$WEST_WORKSPACE"
+          cp -R test-config "$WEST_WORKSPACE/"
+          cd "$WEST_WORKSPACE"
+          west init -l test-config
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+
+      - name: Run tests
+        run: cd "$WEST_WORKSPACE" && "$GITHUB_WORKSPACE/scripts/run-unit-tests.sh"

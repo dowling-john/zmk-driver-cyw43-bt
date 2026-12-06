@@ -2,6 +2,7 @@
 
 [![Build](https://github.com/dowling-john/zmk-driver-cyw43-bt/actions/workflows/build.yml/badge.svg)](https://github.com/dowling-john/zmk-driver-cyw43-bt/actions/workflows/build.yml)
 [![Lint](https://github.com/dowling-john/zmk-driver-cyw43-bt/actions/workflows/lint.yml/badge.svg)](https://github.com/dowling-john/zmk-driver-cyw43-bt/actions/workflows/lint.yml)
+[![Unit tests](https://github.com/dowling-john/zmk-driver-cyw43-bt/actions/workflows/test.yml/badge.svg)](https://github.com/dowling-john/zmk-driver-cyw43-bt/actions/workflows/test.yml)
 
 Bluetooth support for the **Raspberry Pi Pico W** in [ZMK](https://zmk.dev).
 
@@ -88,6 +89,25 @@ against ZMK `main`, on every push and pull request and nightly to catch
 upstream changes. The `.uf2` files are attached to each run. `test-config/` is
 a minimal zmk-config with a two-key test shield; add a line to its
 `build.yaml` to cover a new Kconfig option.
+
+Unit tests live in `tests/` and run on `native_sim`, with the radio and the
+cyw43-driver faked:
+
+| Test | Covers |
+| --- | --- |
+| `tests/drivers/cyw43/hci` | HCI packet framing in both directions, dropped and malformed packets, buffer ownership, the cyw43 lock (including giving it up while waiting for a buffer), and the Bluetooth address set up in `setup()` |
+| `tests/settings_recover/logic` | Every failure path of the settings recovery |
+| `tests/settings_recover/nvs` | Recovery from a settings partition full of other data, against the real NVS and settings code |
+
+To run them, from the top of a west workspace (for example one made with
+`west init -l test-config` and `west update`; this needs Linux, so use ZMK's
+`zmkfirmware/zmk-build-arm` container on a Mac):
+
+```sh
+path/to/zmk-driver-cyw43-bt/scripts/run-unit-tests.sh
+```
+
+They also work with twister, given its Python dependencies.
 
 Formatting, SPDX headers and the `cyw43-driver` pin (which `test-config/west.yml`
 repeats) are checked with [pre-commit](https://pre-commit.com):

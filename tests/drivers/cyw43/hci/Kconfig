@@ -1,0 +1,14 @@
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# The module's Kconfig only offers these on a Pico W, so provide them here
+
+config CYW43_GSPI_INIT_PRIORITY
+    int
+    default 80
+
+config TEST_HCI_CYW43
+    def_bool y
+    select BT_HCI_SETUP
+
+source "Kconfig.zephyr"
