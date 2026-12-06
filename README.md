@@ -95,7 +95,9 @@ cyw43-driver faked:
 
 | Test | Covers |
 | --- | --- |
+| `tests/drivers/cyw43/bus` | gSPI command encoding, the half duplex transfer layout, response padding on the backplane function, waiting for the WLAN FIFO, sharing the data pin with the host wake interrupt, and the power up sequence |
 | `tests/drivers/cyw43/hci` | HCI packet framing in both directions, dropped and malformed packets, buffer ownership, the cyw43 lock (including giving it up while waiting for a buffer), and the Bluetooth address set up in `setup()` |
+| `tests/drivers/entropy/von_neumann` | Debiasing of the ring oscillator bits, and giving up instead of hanging if the oscillator is stuck |
 | `tests/settings_recover/logic` | Every failure path of the settings recovery |
 | `tests/settings_recover/nvs` | Recovery from a settings partition full of other data, against the real NVS and settings code |
 

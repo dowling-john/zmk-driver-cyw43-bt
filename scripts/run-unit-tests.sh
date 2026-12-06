@@ -10,7 +10,6 @@
 set -u
 
 module=$(cd "$(dirname "$0")/.." && pwd)
-board=native_sim/native/64
 build_root=${BUILD_ROOT:-build/unit-tests}
 failed=()
 
@@ -19,7 +18,12 @@ for test in $(find "$module/tests" -name testcase.yaml -exec dirname {} \; | sor
     build=$build_root/$name
     mkdir -p "$build"
 
-    echo "=== $name"
+    # The first integration platform from testcase.yaml, as twister would pick
+    board=$(python3 -c 'import sys, yaml
+for t in yaml.safe_load(open(sys.argv[1]))["tests"].values():
+    print(t["integration_platforms"][0]); break' "$test/testcase.yaml")
+
+    echo "=== $name ($board)"
     if ! west build -p -b $board -d "$build" "$test" >"$build/build.log" 2>&1; then
         tail -n 40 "$build/build.log"
         failed+=("$name (build)")
