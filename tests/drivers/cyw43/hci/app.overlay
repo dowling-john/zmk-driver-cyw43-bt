@@ -1,0 +1,19 @@
+/*
+ * Copyright (c) 2026 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+    chosen {
+        zephyr,bt-hci = &cyw43_bt_hci;
+    };
+
+    cyw43_bt_hci: bt-hci {
+        compatible = "infineon,cyw43-bt-hci";
+    };
+};
+
+&bt_hci_userchan {
+    status = "disabled";
+};
