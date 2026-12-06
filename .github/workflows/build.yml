@@ -1,0 +1,20 @@
+# Builds the configurations in test-config/build.yaml with ZMK's own user config
+# workflow, which adds this repo as a module because it has a zephyr/module.yml.
+# The nightly run catches breakage from upstream ZMK and Zephyr changes.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * *"
+
+jobs:
+  build:
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@main
+    with:
+      config_path: test-config
+      build_matrix_path: test-config/build.yaml
+      archive_name: test-firmware

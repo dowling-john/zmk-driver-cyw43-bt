@@ -1,0 +1,21 @@
+# West manifest for the CI build test (.github/workflows/build.yml). The module
+# itself is passed to the build with ZMK_EXTRA_MODULES, so only its dependencies
+# are listed here. The cyw43-driver pin must match the module's own west.yml,
+# which scripts/check-west-pins.py checks.
+manifest:
+  remotes:
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: georgerobotics
+      url-base: https://github.com/georgerobotics
+  projects:
+    - name: zmk
+      remote: zmkfirmware
+      revision: main
+      import: app/west.yml
+    - name: cyw43-driver
+      remote: georgerobotics
+      revision: 1d2227bca200e13c1d6a630032d5f6d7fca69fef
+      path: modules/lib/cyw43-driver
+  self:
+    path: test-config

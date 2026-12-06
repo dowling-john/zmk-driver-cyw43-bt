@@ -1,0 +1,5 @@
+# IDE and local build output
+.idea/
+.vscode/
+cmake-build-*/
+build/

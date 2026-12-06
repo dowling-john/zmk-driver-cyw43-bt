@@ -1,5 +1,8 @@
 # zmk-driver-cyw43-bt
 
+[![Build](https://github.com/dowling-john/zmk-driver-cyw43-bt/actions/workflows/build.yml/badge.svg)](https://github.com/dowling-john/zmk-driver-cyw43-bt/actions/workflows/build.yml)
+[![Lint](https://github.com/dowling-john/zmk-driver-cyw43-bt/actions/workflows/lint.yml/badge.svg)](https://github.com/dowling-john/zmk-driver-cyw43-bt/actions/workflows/lint.yml)
+
 Bluetooth support for the **Raspberry Pi Pico W** in [ZMK](https://zmk.dev).
 
 The Pico W's CYW43439 radio doesn't expose Bluetooth HCI on a UART. Its HCI
@@ -76,3 +79,21 @@ BSD-3-Clause.
 * The Bluetooth public address is set to the WLAN MAC + 1 (read from the chip's OTP), the same as pico-sdk does.
 * Power: the CYW43439 stays powered whenever BLE is enabled. The gSPI bus sleeps after about 2.5 s of inactivity, but expect noticeably higher idle current than an nRF52840. ZMK's deep sleep (`CONFIG_ZMK_SLEEP`) isn't supported on RP2040.
 * The gSPI clock is 10 MHz. If you see bus errors, try lowering `spi-max-frequency` on the `cyw43` node.
+
+## Development
+
+CI builds every configuration in `test-config/build.yaml` (default, debug
+logging, split central and peripheral, settings recovery off, settings reset)
+against ZMK `main`, on every push and pull request and nightly to catch
+upstream changes. The `.uf2` files are attached to each run. `test-config/` is
+a minimal zmk-config with a two-key test shield; add a line to its
+`build.yaml` to cover a new Kconfig option.
+
+Formatting, SPDX headers and the `cyw43-driver` pin (which `test-config/west.yml`
+repeats) are checked with [pre-commit](https://pre-commit.com):
+
+```sh
+pip install pre-commit
+pre-commit install          # run the checks on every commit
+pre-commit run --all-files  # or run them once
+```
