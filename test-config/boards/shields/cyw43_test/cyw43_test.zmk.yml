@@ -1,0 +1,7 @@
+file_format: "1"
+id: cyw43_test
+name: CYW43 Test
+type: shield
+url: https://github.com/dowling-john/zmk-driver-cyw43-bt
+features:
+  - keys

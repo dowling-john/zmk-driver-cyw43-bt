@@ -1,0 +1,28 @@
+# Configurations built by CI. Each one covers a different set of Kconfig paths
+# through the module, not a real keyboard.
+board: rpi_pico/rp2040/w/zmk
+include:
+  - shield: cyw43_test
+    artifact-name: default
+
+  # LOG_DBG statements are compiled out by default, so build them once to catch
+  # format string and stack size problems
+  - shield: cyw43_test
+    snippet: zmk-usb-logging
+    cmake-args: -DCONFIG_CYW43_GSPI_LOG_LEVEL_DBG=y -DCONFIG_BT_HCI_DRIVER_LOG_LEVEL_DBG=y
+    artifact-name: debug-logging
+
+  - shield: cyw43_test
+    cmake-args: -DCONFIG_ZMK_SPLIT=y -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=y
+    artifact-name: split-central
+
+  - shield: cyw43_test
+    cmake-args: -DCONFIG_ZMK_SPLIT=y -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
+    artifact-name: split-peripheral
+
+  - shield: cyw43_test
+    cmake-args: -DCONFIG_RPI_PICO_W_SETTINGS_RECOVER=n
+    artifact-name: no-settings-recover
+
+  - shield: settings_reset
+    artifact-name: settings-reset
